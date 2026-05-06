@@ -362,7 +362,12 @@ local plugins = {
     { url = 'git@github.com:bfredl/nvim-luadev.git' },
     { url = 'git@github.com:junegunn/fzf.git', dir = '~/.fzf', build = '.install --all' },
     { url = 'git@github.com:junegunn/fzf.vim.git' },
-    { "saghen/blink.cmp" },
+    {
+        "saghen/blink.cmp",
+        version = '*',
+        opts = { fuzzy = { implementation = "prefer_rust_with_warning" } }
+    },
+    { "saghen/blink.lib" },
     {
       "folke/sidekick.nvim",
       event = "VeryLazy",

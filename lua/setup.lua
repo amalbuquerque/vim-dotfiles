@@ -233,7 +233,13 @@ vim.lsp.config('expert', {
     cmd = { '/home/andre/projs/personal/expert_linux_amd64', '--stdio' },
 })
 
-vim.lsp.enable('expert')
+vim.lsp.config('dexter', {
+  cmd = { 'dexter', 'lsp' },
+  root_markers = { '.dexter.db', '.git', 'mix.exs' },
+  filetypes = { 'elixir', 'eelixir' },
+})
+
+vim.lsp.enable('dexter')
 
 -- URL handling
 if vim.fn.has "mac" == 1 then
