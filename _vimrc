@@ -68,8 +68,8 @@ let g:projectionist_heuristics['mix.exs'] = {
 
 nmap <silent> <leader>a :A<CR>
 
-let g:python_host_prog="/usr/bin/python"
-let g:python3_host_prog="/usr/bin/python3"
+" let g:python_host_prog="/usr/bin/python"
+" let g:python3_host_prog="/usr/bin/python3"
 
 " had to symlink ~/.config/nvim/mysnippets to ~/vim-dotfiles/bundles/mysnippets
 let g:UltiSnipsSnippetDirectories=['UltiSnips', 'mysnippets']
@@ -104,7 +104,7 @@ endfunction
 
 call UseDefaultVimTestCommands()
 
-let g:strategy_index_to_use = 0
+let g:strategy_index_to_use = 1
 function! ChangeTestStrategy()
     call ChangeTestStrategyWithIndex(g:strategy_index_to_use)
     let g:strategy_index_to_use += 1
@@ -116,13 +116,30 @@ function! Exit_from_Tmux_copy_mode()
   echo 'Exited from Tmux copy-mode'
 endfunction
 
-function! ChangeTestStrategyWithIndex(index)
-    " Common
+function! SetTmuxMappings()
     nmap <silent> <leader>TF :call Exit_from_Tmux_copy_mode()<CR>:lua require('stuff').tmux_or_neoterm_cmd('mix test --failed')<CR>
     nmap <silent> <leader>Ti :call Exit_from_Tmux_copy_mode()<CR>:lua require('stuff').start_iex_pry()<CR>
     nmap <silent> <leader>Tf :call Exit_from_Tmux_copy_mode()<CR>:w<CR>:lua require('stuff').test_current_file()<CR>
     nmap <silent> <leader>t :call Exit_from_Tmux_copy_mode()<CR>:w<CR>:lua require('stuff').test_current_line()<CR>
     nmap <silent> <leader>Tw :call Exit_from_Tmux_copy_mode()<CR>:w<CR>:lua require('stuff').watch_current_file()<CR>
+
+    nmap <silent> qq :call Exit_from_Tmux_copy_mode()<CR>V<Plug>SendSelectionToTmux
+    nmap <silent> qa ggVG<Plug>SendSelectionToTmux<C-o>
+    vmap <silent> Q <Plug>SendSelectionToTmux
+    nmap <silent> <F6> :call Exit_from_Tmux_copy_mode()<CR>:call Send_keys_to_Tmux('Up')<CR>:call Send_keys_to_Tmux('Enter')<CR>
+
+    nmap <silent> <leader>Tx :call SendToTmux(g:only_format_changed_files)<CR>:call Send_keys_to_Tmux('Enter')<CR>
+    nmap <silent> <leader>Tb :call SendToTmux(g:only_run_changed_tests)<CR>:call Send_keys_to_Tmux('Enter')<CR>
+    nmap <silent> <leader>Tc :call SendToTmux(g:only_credo_changed_files)<CR>:call Send_keys_to_Tmux('Enter')<CR>
+endfunction
+
+function! ChangeTestStrategyWithIndex(index)
+    " Will be overridden by `tslime` strategies
+    nmap <silent> <leader>TF :lua require('stuff').tmux_or_neoterm_cmd('mix test --failed')<CR>
+    nmap <silent> <leader>Ti :lua require('stuff').start_iex_pry()<CR>
+    nmap <silent> <leader>Tf :w<CR>:lua require('stuff').test_current_file()<CR>
+    nmap <silent> <leader>t :w<CR>:lua require('stuff').test_current_line()<CR>
+    nmap <silent> <leader>Tw :w<CR>:lua require('stuff').watch_current_file()<CR>
 
     let l:available_strategies = ['tslime', 'tslime-iextests', 'neoterm', 'neoterm-iextests']
 
@@ -134,14 +151,7 @@ function! ChangeTestStrategyWithIndex(index)
         " this is for us to have access to the vim.g.test_strategy on the lua side
         let g:test_strategy = 'tslime'
 
-        nmap <silent> qq :call Exit_from_Tmux_copy_mode()<CR>V<Plug>SendSelectionToTmux
-        nmap <silent> qa ggVG<Plug>SendSelectionToTmux<C-o>
-        vmap <silent> Q <Plug>SendSelectionToTmux
-        nmap <silent> <F6> :call Exit_from_Tmux_copy_mode()<CR>:call Send_keys_to_Tmux('Up')<CR>:call Send_keys_to_Tmux('Enter')<CR>
-
-        nmap <silent> <leader>Tx :call SendToTmux(g:only_format_changed_files)<CR>:call Send_keys_to_Tmux('Enter')<CR>
-        nmap <silent> <leader>Tb :call SendToTmux(g:only_run_changed_tests)<CR>:call Send_keys_to_Tmux('Enter')<CR>
-        nmap <silent> <leader>Tc :call SendToTmux(g:only_credo_changed_files)<CR>:call Send_keys_to_Tmux('Enter')<CR>
+        call SetTmuxMappings()
 
         call UseDefaultVimTestCommands()
 
@@ -152,14 +162,7 @@ function! ChangeTestStrategyWithIndex(index)
         let g:test#strategy = 'tslime'
         let g:test_strategy = 'tslime-iextests'
 
-        nmap <silent> qq :call Exit_from_Tmux_copy_mode()<CR>V<Plug>SendSelectionToTmux
-        nmap <silent> qa ggVG<Plug>SendSelectionToTmux<C-o>
-        vmap <silent> Q <Plug>SendSelectionToTmux
-        nmap <silent> <F6> :call Exit_from_Tmux_copy_mode()<CR>:call Send_keys_to_Tmux('Up')<CR>:call Send_keys_to_Tmux('Enter')<CR>
-
-        nmap <silent> <leader>Tx :call SendToTmux(g:only_format_changed_files)<CR>:call Send_keys_to_Tmux('Enter')<CR>
-        nmap <silent> <leader>Tb :call SendToTmux(g:only_run_changed_tests)<CR>:call Send_keys_to_Tmux('Enter')<CR>
-        nmap <silent> <leader>Tc :call SendToTmux(g:only_credo_changed_files)<CR>:call Send_keys_to_Tmux('Enter')<CR>
+        call SetTmuxMappings()
 
         echo 'Test strategy: tslime+iextests'
     endif
