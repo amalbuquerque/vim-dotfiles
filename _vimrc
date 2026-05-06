@@ -1345,7 +1345,7 @@ function! GetRemoteGitlabMergeRequestURL()
 endfunction
 
 call tinykeymap#EnterMap('git', 'gj', {'name': 'Git mode'})
-call tinykeymap#Map('git', '<space>', 'Git')
+call tinykeymap#Map('git', '<space>', 'lua my_git_status()')
 " MR
 call tinykeymap#Map('git', 'm', 'call OpenRemoteGitlabMR()')
 " pushes

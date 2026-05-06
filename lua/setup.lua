@@ -300,6 +300,40 @@ if (os.getenv('SSH_TTY') ~= nil) then
 }
 end
 
+function my_git_status()
+  local original_pwd = vim.fn.getcwd()
+
+  local function has_git(path)
+    local git = path .. "/.git"
+    return vim.fn.isdirectory(git) == 1 or vim.fn.filereadable(git) == 1
+  end
+
+  if has_git(original_pwd) then
+    vim.cmd("Git")
+    return
+  end
+
+  local found_dir = nil
+  local current = original_pwd
+  for _ = 1, 2 do
+    current = vim.fn.fnamemodify(current, ":h")
+    if has_git(current) then
+      found_dir = current
+      break
+    end
+  end
+
+  if not found_dir then
+    vim.notify("No .git found within 2 levels above " .. original_pwd,
+vim.log.levels.WARN)
+    return
+  end
+
+  vim.cmd("cd " .. vim.fn.fnameescape(found_dir))
+  vim.cmd("Git")
+  vim.cmd("cd " .. vim.fn.fnameescape(original_pwd))
+end
+
 require('lualine').setup({
   sections = {
     lualine_a = {'mode'},
