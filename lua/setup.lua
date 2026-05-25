@@ -47,6 +47,13 @@ vim.keymap.set('n', '<leader>n', lua_stuff.switch_to_selected_term_window, { des
 local telescope = require('telescope')
 local actions = require("telescope.actions")
 
+local action_state = require("telescope.actions.state")
+
+local function remove_selected(prompt_bufnr)
+  local picker = action_state.get_current_picker(prompt_bufnr)
+  picker:delete_selection(function(_) end)  -- noop callback; we just want it hidden
+end
+
 telescope.setup{
   defaults = {
     preview = {
@@ -58,6 +65,7 @@ telescope.setup{
         ["_"] = actions.toggle_selection + actions.move_selection_worse,
         -- smart means it sends everything if nothing is selected 💃
         ["Q"] = actions.smart_send_to_qflist + actions.open_qflist,
+        ["dd"] = remove_selected,
       },
       i = {
         -- map actions.which_key to <C-h> (default: <C-/>)
@@ -66,7 +74,8 @@ telescope.setup{
         ["<C-/>"] = actions.which_key,
         ["<esc>"] = actions.close,
         ["<C-q>"] = actions.smart_send_to_qflist + actions.open_qflist,
-        ['<C-s>'] = require("telescope.actions.layout").toggle_preview
+        ['<C-s>'] = require("telescope.actions.layout").toggle_preview,
+        ["<C-x>"] = remove_selected
       }
     }
   },
