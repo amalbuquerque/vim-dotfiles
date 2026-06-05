@@ -1,6 +1,15 @@
 -- getting the vimrc.lua from ~/.config/nvim/lua/stuff.lua
 local lua_stuff = require('stuff')
 
+-- reload a lua module without restarting nvim, e.g. :Reload stuff
+-- uses plenary's reloader so submodules (stuff.foo) are cleared too
+vim.api.nvim_create_user_command("Reload", function(opts)
+  local mod = opts.args
+  require('plenary.reload').reload_module(mod)
+  require(mod)
+  print("Reloaded " .. mod)
+end, { nargs = 1 })
+
 -- Claudius as a simple way to interact with LLMs
 local claudius_chat = require('claudius_chat')
 vim.keymap.set('v', '<leader>CC', claudius_chat.handle_visual_selection, { silent = true, noremap = true })
@@ -94,27 +103,27 @@ telescope.load_extension('buffer_lines')
 
 local builtin = require('telescope.builtin')
 
-local function tmux_to_telescope(lines)
+local function tmux_to_quickfix(lines)
+  local tslime = vim.g.tslime
+  local target_pane = tslime['session'] .. ':' .. tslime['window'] .. '.' .. tslime['pane']
   -- TODO: Search for an optional expression to mark the first line we're interested to copy
-  -- TODO: Fix the sort, we want to keep the sort
-  local cmd = string.format("/home/andre/dotfiles/get_lines_from_tmux_marked_pane.sh %d", lines or 1000)
+  local cmd = string.format("/home/andre/dotfiles/get_lines_from_tmux_marked_pane.sh %d %s", lines or 200, target_pane)
   print(string.format("Running this command: '%s'", cmd))
 
-  local pickers = require("telescope.pickers")
-  local finders = require("telescope.finders")
+  local results = vim.fn.systemlist(cmd)
 
-  pickers.new({}, {
-    prompt_title = "Tmux Pane",
-    finder = finders.new_oneshot_job(
-      vim.split(cmd, " "),
-      {}
-    )
-  }):find()
+  local qf_entries = {}
+  for _, line in ipairs(results) do
+    table.insert(qf_entries, { text = line })
+  end
+
+  vim.fn.setqflist(qf_entries, 'r')
+  vim.cmd('copen')
 end
 
 vim.keymap.set('n', '<leader>r', builtin.oldfiles, { desc = 'Recently opened files', noremap = true })
 vim.keymap.set('n', '<leader>TT', builtin.tags, { desc = '[G]o to C[T]ags (telescope)', noremap = true })
-vim.keymap.set('n', '<leader>TE', tmux_to_telescope, { desc = 'Tmux pane', noremap = true })
+vim.keymap.set('n', '<leader>TE', tmux_to_quickfix, { desc = 'Tmux pane', noremap = true })
 vim.keymap.set('n', '::', ':Tmux ', { noremap = true })
 
 require('onedark').setup()

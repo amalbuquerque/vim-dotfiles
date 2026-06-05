@@ -1,5 +1,8 @@
 -- use the following to reload this script
--- package.loaded['stuff'] = nil, require('stuff')
+-- package.loaded['stuff'] = nil; require('stuff')
+-- or, with plenary (also reloads submodules):
+-- require('plenary.reload').reload_module('stuff')
+-- or just use the :Reload command, e.g. :Reload stuff
 
 local M = {}
 
