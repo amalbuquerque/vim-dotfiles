@@ -198,6 +198,13 @@ M.start_iex_pry = function()
   M.tmux_or_neoterm_cmd(',tiex')
 end
 
+M.exit_from_tmux_copy_mode = function()
+  local tslime = vim.g.tslime
+  local target_pane = tslime['session'] .. ':' .. tslime['window'] .. '.' .. tslime['pane']
+  vim.fn.system("tmux send-keys -t " .. target_pane .. " -X cancel")
+  print('Exited from Tmux copy-mode')
+end
+
 M.copy_module_name = function()
   local first_line = vim.fn.getline(1)
 

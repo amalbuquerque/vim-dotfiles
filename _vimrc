@@ -110,23 +110,17 @@ function! ChangeTestStrategy()
     let g:strategy_index_to_use += 1
 endfunction
 
-function! Exit_from_Tmux_copy_mode()
-  let l:target_pane = g:tslime['session'] . ':' . g:tslime['window'] . '.' . g:tslime['pane']
-  call system("tmux send-keys -t " . l:target_pane . " -X cancel")
-  echo 'Exited from Tmux copy-mode'
-endfunction
-
 function! SetTmuxMappings()
-    nmap <silent> <leader>TF :call Exit_from_Tmux_copy_mode()<CR>:lua require('stuff').tmux_or_neoterm_cmd('mix test --failed')<CR>
-    nmap <silent> <leader>Ti :call Exit_from_Tmux_copy_mode()<CR>:lua require('stuff').start_iex_pry()<CR>
-    nmap <silent> <leader>Tf :call Exit_from_Tmux_copy_mode()<CR>:w<CR>:lua require('stuff').test_current_file()<CR>
-    nmap <silent> <leader>t :call Exit_from_Tmux_copy_mode()<CR>:w<CR>:lua require('stuff').test_current_line()<CR>
-    nmap <silent> <leader>Tw :call Exit_from_Tmux_copy_mode()<CR>:w<CR>:lua require('stuff').watch_current_file()<CR>
+    nmap <silent> <leader>TF :lua require('stuff').exit_from_tmux_copy_mode()<CR>:lua require('stuff').tmux_or_neoterm_cmd('mix test --failed')<CR>
+    nmap <silent> <leader>Ti :lua require('stuff').exit_from_tmux_copy_mode()<CR>:lua require('stuff').start_iex_pry()<CR>
+    nmap <silent> <leader>Tf :lua require('stuff').exit_from_tmux_copy_mode()<CR>:w<CR>:lua require('stuff').test_current_file()<CR>
+    nmap <silent> <leader>t :lua require('stuff').exit_from_tmux_copy_mode()<CR>:w<CR>:lua require('stuff').test_current_line()<CR>
+    nmap <silent> <leader>Tw :lua require('stuff').exit_from_tmux_copy_mode()<CR>:w<CR>:lua require('stuff').watch_current_file()<CR>
 
-    nmap <silent> qq :call Exit_from_Tmux_copy_mode()<CR>V<Plug>SendSelectionToTmux
+    nmap <silent> qq :lua require('stuff').exit_from_tmux_copy_mode()<CR>V<Plug>SendSelectionToTmux
     nmap <silent> qa ggVG<Plug>SendSelectionToTmux<C-o>
     vmap <silent> Q <Plug>SendSelectionToTmux
-    nmap <silent> <F6> :call Exit_from_Tmux_copy_mode()<CR>:call Send_keys_to_Tmux('Up')<CR>:call Send_keys_to_Tmux('Enter')<CR>
+    nmap <silent> <F6> :lua require('stuff').exit_from_tmux_copy_mode()<CR>:call Send_keys_to_Tmux('Up')<CR>:call Send_keys_to_Tmux('Enter')<CR>
 
     nmap <silent> <leader>Tx :call SendToTmux(g:only_format_changed_files)<CR>:call Send_keys_to_Tmux('Enter')<CR>
     nmap <silent> <leader>Tb :call SendToTmux(g:only_run_changed_tests)<CR>:call Send_keys_to_Tmux('Enter')<CR>
