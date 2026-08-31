@@ -5,3 +5,11 @@ endsnippet
 snippet ioi
 IO.inspect(${0:${VISUAL}}, limit: :infinity, label: "INSPECT ${1:${VISUAL}}")
 endsnippet
+
+snippet trp
+Tiger.Repo.preload(${1}, [${2}])
+endsnippet
+
+snippet trp=
+${0:${VISUAL}} = Tiger.Repo.preload(${0:${VISUAL}}, [${1}])
+endsnippet
