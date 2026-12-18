@@ -201,7 +201,6 @@ local plugins = {
           "rust",
           "scss",
           "terraform",
-          "tmux",
           "toml",
           "tsx",
           "typescript",
