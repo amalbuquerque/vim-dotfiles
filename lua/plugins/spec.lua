@@ -370,7 +370,15 @@ local plugins = {
       "folke/sidekick.nvim",
       event = "VeryLazy",
       -- Next Edit Suggestions need a Copilot subscription, which I don't have :/
-      opts = { nes = { enabled = false } },
+      opts = {
+        nes = { enabled = false },
+        cli = {
+          tools = {
+            -- to not get OSC 52 commands being shown when copying
+            claude = { env = { TMUX = false } },
+          },
+        },
+      },
       keys = {
         {
           "<c-.>",

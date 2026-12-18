@@ -1395,4 +1395,9 @@ if !empty($TMUX)
   tnoremap <expr> <silent> <C-j> IsFZF() ? "\<C-j>" : "\<C-\>\<C-n>:\<C-U> TmuxNavigateDown\<cr>"
   tnoremap <expr> <silent> <C-k> IsFZF() ? "\<C-k>" : "\<C-\>\<C-n>:\<C-U> TmuxNavigateUp\<cr>"
   tnoremap <expr> <silent> <C-l> IsFZF() ? "\<C-l>" : "\<C-\>\<C-n>:\<C-U> TmuxNavigateRight\<cr>"
+
+  " we then set it to '' because otherwise Claude Code's terminal would think it was inside tmux
+  " and would emit the OSC 52 signals when copying to the clipboard, and it would show in the prompt
+  " as '52;c;...', e.g. '52;c;V2hhdCBlYWNoIHBhcnQgcmVmZXJzIHRv'
+  " let $TMUX=''
 endif
