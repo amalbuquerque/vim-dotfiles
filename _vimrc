@@ -223,13 +223,12 @@ nmap <leader>w :w!<cr>
 
 " 2016/11/11 18:01:42, AA: copy the contents of the file to the clipboard (OSX)
 " nmap <leader>c :%w !pbcopy<cr>
-" now using vim-pbcopy, normal mode: cy{motion}, visual mode: cy
-let g:vim_pbcopy_local_cmd = "pbcopy"
-" also had to run `xhost +local:andre-jupiter` on the laptop, to consider andre-jupiter "remote" host as local
-" the `loops` config was in order for vim to not block waiting for the SSH connection to close
-" can be tested with `echo "it works nooow" | ssh andre@andre-thinkpad DISPLAY=:0 xsel -b`
-let g:vim_pbcopy_remote_cmd = "ssh andre@andre-thinkpad DISPLAY=:0 xsel -b"
-let g:vim_pbcopy_escape_backslashes = 1
+" 2026/09/04 23:50:09, AA: dropped vim-pbcopy, which shelled out to
+" `ssh andre@andre-thinkpad DISPLAY=:0 xsel -b` on every copy (a whole SSH
+" handshake per `cy`, hence the lag). `cy` now yanks into "+, which the OSC 52
+" provider in ./lua/setup.lua emits straight down the tty; tmux forwards it to
+" the terminal on whatever machine I am sitting at.
+" can be tested with: printf "\033]52;c;$(printf %s 'it works nooow' | base64)\a"
 
 inoremap jk <Esc>
 tnoremap <C-\> <C-\><C-n>
@@ -241,7 +240,7 @@ inoremap <C-BS> <C-\><C-o>db
 inoremap <C-Del> <C-\><C-o>dw
 
 function! SshGBrowse() range
-  call system(g:vim_pbcopy_remote_cmd, execute(a:firstline . ',' . a:lastline . 'GBrowse!'))
+  call setreg('+', trim(execute(a:firstline . ',' . a:lastline . 'GBrowse!')))
 endfunction
 
 if $SSH_CLIENT
@@ -1313,7 +1312,7 @@ function! OpenRemoteGitlabMR()
     let l:gitlab_mr_url = GetRemoteGitlabMergeRequestURL()
 
     if $SSH_CLIENT
-        call system(g:vim_pbcopy_remote_cmd, execute('echo "' . l:gitlab_mr_url . '"'))
+        call setreg('+', l:gitlab_mr_url)
         echo 'Copied ' . l:gitlab_mr_url
     else
         echo 'Opening ' . l:gitlab_mr_url
