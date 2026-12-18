@@ -32,6 +32,7 @@ let g:nnn#set_default_mappings = 0
 
 set incsearch
 set hlsearch
+set mouse=a
 
 let g:projectionist_heuristics = {}
 let g:projectionist_heuristics['mix.exs'] = {
