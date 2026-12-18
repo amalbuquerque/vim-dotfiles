@@ -1,5 +1,8 @@
 set runtimepath+=~/.vim/
 
+" Own venv with pynvim, so mise Python changes don't break UltiSnips
+let g:python3_host_prog = expand('~/.local/share/nvim/python-venv/bin/python')
+
 " mapleader being set before starting lazy.nvim, check ./lua/config/lazy.lua:21
 " Plugs being installed with lazy.nvim, check ./lua/plugins/spec.lua
 
